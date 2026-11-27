@@ -4,6 +4,7 @@ import br.edu.poo.m0030.dao.ResponsavelDAO;
 import br.edu.poo.m0030.dao.ObjetoDAO;
 import br.edu.poo.m0030.model.Responsavel;
 import br.edu.poo.m0030.model.Objeto;
+import br.edu.poo.m0030.api.ViaCepService;
 
 import java.util.List;
 import java.util.Scanner;
@@ -320,17 +321,26 @@ public class Main {
             return;
         }
 
-        if (tipo.equals("PERDIDO")) {
-            System.out.print("Local onde você perdeu o objeto: ");
-        } else {
-            System.out.print("Local onde você encontrou o objeto: ");
-        }
+        String local = null;
 
-        String local = scanner.nextLine();
+        while (local == null) {
 
-        if (local.trim().isEmpty()) {
-            System.out.println("O local não pode ficar vazio!");
-            return;
+            System.out.print("Digite o CEP do local: ");
+            String cep = scanner.nextLine();
+
+            try {
+
+                local = ViaCepService.consultarEndereco(cep);
+
+                if (local == null) {
+                    System.out.println("CEP inválido ou não encontrado! Tente novamente.");
+                } else {
+                    System.out.println("\nEndereço encontrado: " + local);
+                }
+
+            } catch (Exception erro) {
+                System.out.println("Não foi possível consultar o CEP. Tente novamente.");
+            }
         }
 
         System.out.println("\n===== RESPONSÁVEIS DISPONÍVEIS =====");
