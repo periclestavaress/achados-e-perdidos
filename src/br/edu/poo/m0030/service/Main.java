@@ -14,7 +14,6 @@ public class Main {
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
-
         int opcao;
 
         do {
@@ -22,25 +21,19 @@ public class Main {
             System.out.println("1 - Gerenciar responsáveis");
             System.out.println("2 - Gerenciar objetos");
             System.out.println("0 - Sair");
-            System.out.print("Escolha uma opção: ");
 
-            opcao = scanner.nextInt();
-            scanner.nextLine();
+            opcao = lerInteiro(scanner, "Escolha uma opção: ");
 
             switch (opcao) {
-
                 case 1:
                     menuResponsaveis(scanner);
                     break;
-
                 case 2:
                     menuObjetos(scanner);
                     break;
-
                 case 0:
                     System.out.println("Encerrando o sistema...");
                     break;
-
                 default:
                     System.out.println("Opção inválida!");
             }
@@ -54,7 +47,6 @@ public class Main {
     public static void menuResponsaveis(Scanner scanner) {
 
         ResponsavelDAO dao = new ResponsavelDAO();
-
         int opcao;
 
         do {
@@ -64,19 +56,14 @@ public class Main {
             System.out.println("3 - Atualizar responsável");
             System.out.println("4 - Excluir responsável");
             System.out.println("0 - Voltar");
-            System.out.print("Escolha uma opção: ");
 
-            opcao = scanner.nextInt();
-            scanner.nextLine();
+            opcao = lerInteiro(scanner, "Escolha uma opção: ");
 
             switch (opcao) {
-
                 case 1:
 
-                    String nome = lerTextoObrigatorio(scanner, "Nome: ");
-
+                    String nome = lerTextoValido(scanner, "Nome: ");
                     String telefone = lerTelefone(scanner);
-
                     String email = lerEmail(scanner);
 
                     Responsavel responsavel = new Responsavel(
@@ -84,13 +71,17 @@ public class Main {
                     );
 
                     dao.cadastrar(responsavel);
-
                     break;
 
                 case 2:
+
                     List<Responsavel> responsaveis = dao.listar();
 
                     System.out.println("\n===== RESPONSÁVEIS CADASTRADOS =====");
+
+                    if (responsaveis.isEmpty()) {
+                        System.out.println("Nenhum responsável cadastrado.");
+                    }
 
                     for (Responsavel r : responsaveis) {
                         System.out.println(
@@ -104,85 +95,78 @@ public class Main {
 
                 case 3:
 
-                    List<Responsavel> listaResponsaveisAtualizacao = dao.listar();
+                    List<Responsavel> listaAtualizacao = dao.listar();
 
-                    if (listaResponsaveisAtualizacao.isEmpty()) {
+                    if (listaAtualizacao.isEmpty()) {
                         System.out.println("Nenhum responsável cadastrado para atualizar!");
                         break;
                     }
 
                     System.out.println("\n===== RESPONSÁVEIS CADASTRADOS =====");
 
-                    for (Responsavel r : listaResponsaveisAtualizacao) {
+                    for (Responsavel r : listaAtualizacao) {
                         System.out.println(
                                 "ID: " + r.getId()
                                         + " | Nome: " + r.getNome()
-                                        + " | Telefone: " + r.getTelefone()
                         );
                     }
 
-                    System.out.print("\nDigite o ID do responsável que deseja atualizar: ");
+                    int idAtualizar;
+                    Responsavel encontrado;
 
-                    if (!scanner.hasNextInt()) {
-                        System.out.println("ID inválido! Digite apenas números.");
-                        scanner.nextLine();
-                        break;
-                    }
+                    // REPETIR ATÉ INFORMAR UM ID EXISTENTE
+                    do {
+                        idAtualizar = lerInteiro(scanner,
+                                "Digite o ID do responsável que deseja atualizar: ");
 
-                    int idAtualizar = scanner.nextInt();
-                    scanner.nextLine();
+                        encontrado = null;
 
-                    Responsavel responsavelEncontrado = null;
-
-                    for (Responsavel r : listaResponsaveisAtualizacao) {
-                        if (r.getId() == idAtualizar) {
-                            responsavelEncontrado = r;
-                            break;
+                        for (Responsavel r : listaAtualizacao) {
+                            if (r.getId() == idAtualizar) {
+                                encontrado = r;
+                                break;
+                            }
                         }
-                    }
 
-                    if (responsavelEncontrado == null) {
-                        System.out.println("Responsável não encontrado!");
-                        break;
-                    }
+                        if (encontrado == null) {
+                            System.out.println("Responsável não encontrado! Digite um ID válido.");
+                        }
 
-                    System.out.print("Novo nome: ");
-                    String novoNome = scanner.nextLine();
+                    } while (encontrado == null);
 
-                    if (novoNome.trim().isEmpty()) {
-                        System.out.println("O nome não pode ficar vazio!");
-                        break;
-                    }
+                    System.out.println("\n===== NOVOS DADOS =====");
 
-                    System.out.print("Novo telefone: ");
-                    String novoTelefone = scanner.nextLine();
+                    String novoNome = lerTextoValido(scanner, "Novo nome: ");
+                    String novoTelefone = lerTelefone(scanner);
+                    String novoEmail = lerEmail(scanner);
 
-                    novoTelefone = novoTelefone.replaceAll("[^0-9]", "");
-
-                    if (!novoTelefone.matches("[0-9]{11}")) {
-                        System.out.println("Telefone inválido! Digite DDD e celular com 9 dígitos.");
-                        break;
-                    }
-
-                    System.out.print("Novo e-mail: ");
-                    String novoEmail = scanner.nextLine();
-
-                    if (novoEmail.trim().isEmpty() ||
-                            !novoEmail.matches("^[\\w.+-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
-                        System.out.println("E-mail inválido!");
-                        break;
-                    }
-
-                    Responsavel responsavelAtualizado = new Responsavel(
+                    Responsavel atualizado = new Responsavel(
                             idAtualizar, novoNome, novoTelefone, novoEmail
                     );
 
-                    dao.atualizar(responsavelAtualizado);
+                    dao.atualizar(atualizado);
                     break;
+
                 case 4:
-                    System.out.print("Digite o ID do responsável que deseja excluir: ");
-                    int idExcluir = scanner.nextInt();
-                    scanner.nextLine();
+
+                    List<Responsavel> listaExclusao = dao.listar();
+
+                    if (listaExclusao.isEmpty()) {
+                        System.out.println("Nenhum responsável cadastrado para excluir!");
+                        break;
+                    }
+
+                    System.out.println("\n===== RESPONSÁVEIS CADASTRADOS =====");
+
+                    for (Responsavel r : listaExclusao) {
+                        System.out.println(
+                                "ID: " + r.getId()
+                                        + " | Nome: " + r.getNome()
+                        );
+                    }
+
+                    int idExcluir = lerInteiro(scanner,
+                            "Digite o ID do responsável que deseja excluir: ");
 
                     dao.excluir(idExcluir);
                     break;
@@ -207,19 +191,17 @@ public class Main {
         int opcao;
 
         do {
+            System.out.println("\n===== GERENCIAR OBJETOS =====");
             System.out.println("1 - Cadastrar objeto perdido");
             System.out.println("2 - Cadastrar objeto encontrado");
             System.out.println("3 - Listar objetos");
             System.out.println("4 - Excluir objeto");
             System.out.println("5 - Atualizar objeto");
             System.out.println("0 - Voltar");
-            System.out.print("Escolha uma opção: ");
 
-            opcao = scanner.nextInt();
-            scanner.nextLine();
+            opcao = lerInteiro(scanner, "Escolha uma opção: ");
 
             switch (opcao) {
-
                 case 1:
                     cadastrarObjeto(scanner, objetoDAO, responsavelDAO, "PERDIDO");
                     break;
@@ -229,6 +211,7 @@ public class Main {
                     break;
 
                 case 3:
+
                     List<Objeto> objetos = objetoDAO.listar();
 
                     System.out.println("\n===== OBJETOS CADASTRADOS =====");
@@ -258,9 +241,9 @@ public class Main {
                     break;
 
                 case 4:
-                    System.out.print("Digite o ID do objeto que deseja excluir: ");
-                    int idExcluir = scanner.nextInt();
-                    scanner.nextLine();
+
+                    int idExcluir = lerInteiro(scanner,
+                            "Digite o ID do objeto que deseja excluir: ");
 
                     System.out.print("Tem certeza que deseja excluir? (S/N): ");
                     String confirmacao = scanner.nextLine();
@@ -297,29 +280,9 @@ public class Main {
 
         System.out.println("\n===== CADASTRAR OBJETO " + tipo + " =====");
 
-        System.out.print("Nome do objeto: ");
-        String nome = scanner.nextLine();
-
-        if (nome.trim().isEmpty()) {
-            System.out.println("O nome do objeto não pode ficar vazio!");
-            return;
-        }
-
-        System.out.print("Descrição: ");
-        String descricao = scanner.nextLine();
-
-        if (descricao.trim().isEmpty()) {
-            System.out.println("A descrição não pode ficar vazia!");
-            return;
-        }
-
-        System.out.print("Categoria: ");
-        String categoria = scanner.nextLine();
-
-        if (categoria.trim().isEmpty()) {
-            System.out.println("A categoria não pode ficar vazia!");
-            return;
-        }
+        String nome = lerTextoValido(scanner, "Nome do objeto: ");
+        String descricao = lerTextoValido(scanner, "Descrição: ");
+        String categoria = lerTextoValido(scanner, "Categoria: ");
 
         String local = null;
 
@@ -360,43 +323,23 @@ public class Main {
             );
         }
 
-        System.out.print("Digite o ID do responsável pelo objeto: ");
+        Responsavel responsavelSelecionado = selecionarResponsavel(scanner, responsaveis);
 
-        if (!scanner.hasNextInt()) {
-            System.out.println("ID inválido! Digite apenas números.");
-            scanner.nextLine();
+        if (responsavelSelecionado == null) {
             return;
         }
 
-        int idResponsavel = scanner.nextInt();
-        scanner.nextLine();
+        Objeto objeto = new Objeto(
+                0,
+                nome,
+                descricao,
+                categoria,
+                local,
+                tipo,
+                responsavelSelecionado
+        );
 
-        Responsavel responsavelSelecionado = null;
-
-        for (Responsavel r : responsaveis) {
-            if (r.getId() == idResponsavel) {
-                responsavelSelecionado = r;
-                break;
-            }
-        }
-
-        if (responsavelSelecionado != null) {
-
-            Objeto objeto = new Objeto(
-                    0,
-                    nome,
-                    descricao,
-                    categoria,
-                    local,
-                    tipo,
-                    responsavelSelecionado
-            );
-
-            objetoDAO.cadastrar(objeto);
-
-        } else {
-            System.out.println("Responsável não encontrado!");
-        }
+        objetoDAO.cadastrar(objeto);
     }
 
     // ATUALIZAR OBJETO
@@ -422,89 +365,62 @@ public class Main {
             );
         }
 
-        System.out.print("\nDigite o ID do objeto que deseja atualizar: ");
+        int id;
+        Objeto objetoEncontrado;
 
-        if (!scanner.hasNextInt()) {
-            System.out.println("ID inválido! Digite apenas números.");
-            scanner.nextLine();
-            return;
-        }
+        // REPETIR ATÉ INFORMAR UM ID EXISTENTE
+        do {
+            id = lerInteiro(scanner,
+                    "Digite o ID do objeto que deseja atualizar: ");
 
-        int id = scanner.nextInt();
-        scanner.nextLine();
+            objetoEncontrado = null;
 
-        Objeto objetoEncontrado = null;
-
-        for (Objeto o : objetos) {
-            if (o.getId() == id) {
-                objetoEncontrado = o;
-                break;
+            for (Objeto o : objetos) {
+                if (o.getId() == id) {
+                    objetoEncontrado = o;
+                    break;
+                }
             }
-        }
 
-        if (objetoEncontrado == null) {
-            System.out.println("Objeto não encontrado!");
-            return;
-        }
+            if (objetoEncontrado == null) {
+                System.out.println("Objeto não encontrado! Digite um ID válido.");
+            }
+
+        } while (objetoEncontrado == null);
 
         System.out.println("\n===== NOVAS INFORMAÇÕES =====");
 
-        System.out.print("Novo nome do objeto: ");
-        String nome = scanner.nextLine();
-
-        if (nome.trim().isEmpty()) {
-            System.out.println("O nome não pode ficar vazio!");
-            return;
-        }
-
-        System.out.print("Nova descrição do objeto: ");
-        String descricao = scanner.nextLine();
-
-        if (descricao.trim().isEmpty()) {
-            System.out.println("A descrição não pode ficar vazia!");
-            return;
-        }
-
-        System.out.print("Nova categoria do objeto: ");
-        String categoria = scanner.nextLine();
-
-        if (categoria.trim().isEmpty()) {
-            System.out.println("A categoria não pode ficar vazia!");
-            return;
-        }
-
-        System.out.print("Novo local onde foi perdido/encontrado: ");
-        String local = scanner.nextLine();
-
-        if (local.trim().isEmpty()) {
-            System.out.println("O local não pode ficar vazio!");
-            return;
-        }
+        String nome = lerTextoValido(scanner, "Novo nome do objeto: ");
+        String descricao = lerTextoValido(scanner, "Nova descrição do objeto: ");
+        String categoria = lerTextoValido(scanner, "Nova categoria do objeto: ");
+        String local = lerTextoValido(scanner, "Novo local onde foi perdido/encontrado: ");
 
         System.out.println("\nTipo do objeto:");
         System.out.println("1 - Perdido");
         System.out.println("2 - Encontrado");
-        System.out.print("Escolha: ");
 
-        if (!scanner.hasNextInt()) {
-            System.out.println("Opção inválida!");
-            scanner.nextLine();
-            return;
+        int opcaoTipo;
+
+        // ACEITAR SOMENTE 1 OU 2
+        while (true) {
+
+            System.out.print("Escolha: ");
+            String entrada = scanner.nextLine().trim();
+
+            if (entrada.equals("1")) {
+                opcaoTipo = 1;
+                break;
+            }
+
+            if (entrada.equals("2")) {
+                opcaoTipo = 2;
+                break;
+            }
+
+            System.out.println("Opção inválida! Digite 1 ou 2.");
         }
 
-        int opcaoTipo = scanner.nextInt();
-        scanner.nextLine();
-
-        String tipo;
-
-        if (opcaoTipo == 1) {
-            tipo = "PERDIDO";
-        } else if (opcaoTipo == 2) {
-            tipo = "ENCONTRADO";
-        } else {
-            System.out.println("Tipo inválido! Atualização cancelada.");
-            return;
-        }
+        String tipo = (opcaoTipo == 1) ? "PERDIDO" : "ENCONTRADO";
 
         System.out.println("\n===== RESPONSÁVEIS DISPONÍVEIS =====");
 
@@ -522,28 +438,9 @@ public class Main {
             );
         }
 
-        System.out.print("Digite o ID do responsável: ");
-
-        if (!scanner.hasNextInt()) {
-            System.out.println("ID inválido! Digite apenas números.");
-            scanner.nextLine();
-            return;
-        }
-
-        int idResponsavel = scanner.nextInt();
-        scanner.nextLine();
-
-        Responsavel responsavelSelecionado = null;
-
-        for (Responsavel r : responsaveis) {
-            if (r.getId() == idResponsavel) {
-                responsavelSelecionado = r;
-                break;
-            }
-        }
+        Responsavel responsavelSelecionado = selecionarResponsavel(scanner, responsaveis);
 
         if (responsavelSelecionado == null) {
-            System.out.println("Responsável não encontrado!");
             return;
         }
 
@@ -558,25 +455,46 @@ public class Main {
         );
 
         objetoDAO.atualizar(objetoAtualizado);
-
-        System.out.println("Objeto atualizado com sucesso!");
     }
-    // LER TEXTO OBRIGATÓRIO
-    public static String lerTextoObrigatorio(Scanner scanner, String mensagem) {
+
+    // SELECIONAR RESPONSÁVEL
+    public static Responsavel selecionarResponsavel(
+            Scanner scanner,
+            List<Responsavel> responsaveis) {
+
+        while (true) {
+
+            int idResponsavel = lerInteiro(scanner,
+                    "Digite o ID do responsável: ");
+
+            for (Responsavel r : responsaveis) {
+                if (r.getId() == idResponsavel) {
+                    return r;
+                }
+            }
+
+            System.out.println("Responsável não encontrado! Digite um ID válido.");
+        }
+    }
+
+    // LER TEXTO OBRIGATÓRIO E NÃO NUMÉRICO
+    public static String lerTextoValido(Scanner scanner, String mensagem) {
 
         String texto;
 
-        do {
+        while (true) {
+
             System.out.print(mensagem);
-            texto = scanner.nextLine();
+            texto = scanner.nextLine().trim();
 
-            if (texto.trim().isEmpty()) {
+            if (texto.isEmpty()) {
                 System.out.println("Esse campo não pode ficar vazio! Tente novamente.");
+            } else if (texto.matches("[0-9]+")) {
+                System.out.println("Digite um texto válido, não apenas números.");
+            } else {
+                return texto;
             }
-
-        } while (texto.trim().isEmpty());
-
-        return texto.trim();
+        }
     }
 
     // LER TELEFONE VÁLIDO
@@ -585,6 +503,7 @@ public class Main {
         String telefone;
 
         while (true) {
+
             System.out.print("Telefone: ");
             telefone = scanner.nextLine();
 
@@ -604,8 +523,9 @@ public class Main {
         String email;
 
         while (true) {
+
             System.out.print("E-mail: ");
-            email = scanner.nextLine();
+            email = scanner.nextLine().trim();
 
             if (email.matches("^[\\w.+-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
                 return email;
@@ -619,16 +539,16 @@ public class Main {
     public static int lerInteiro(Scanner scanner, String mensagem) {
 
         while (true) {
+
             System.out.print(mensagem);
+            String entrada = scanner.nextLine().trim();
 
-            if (scanner.hasNextInt()) {
-                int numero = scanner.nextInt();
-                scanner.nextLine();
-                return numero;
+            try {
+                return Integer.parseInt(entrada);
+
+            } catch (NumberFormatException erro) {
+                System.out.println("Valor inválido! Digite apenas números.");
             }
-
-            System.out.println("Valor inválido! Digite apenas números.");
-            scanner.nextLine();
         }
     }
 }
